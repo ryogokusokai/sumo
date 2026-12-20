@@ -18,6 +18,7 @@ const idxPath = DIR + "/index.json";
 const idx = fs.existsSync(idxPath) ? JSON.parse(fs.readFileSync(idxPath, "utf8")) : { paths: {} };
 const now = Date.now();
 let n = 0;
+const sekitori = [];
 async function save(p, gap = 120) {
   const v = await get(p); if (!v) return null;
   const f = DIR + "/" + keyOf(p), s = JSON.stringify(v);
@@ -43,6 +44,7 @@ try {
     for (const div of ["Makuuchi", "Juryo", "Makushita", "Sandanme", "Jonidan", "Jonokuchi"]) {
       const z = await save(`/basho/${cur}/banzuke/${div}`);
       if (z && (div === "Makuuchi" || div === "Juryo")) for (const r of [...(z.east || []), ...(z.west || [])]) {
+        sekitori.push(r.rikishiID);
         (r.record || []).forEach((x, i) => { if (x.result) maxDay = Math.max(maxDay, i + 1); });
       }
     }
@@ -61,6 +63,8 @@ try {
   if (list && list.records) {
     for (const r of list.records) { const p = `/rikishi/${r.id}?ranks=true`; if (old(p, 20)) await save(p, 100); }
   }
+  // 関取の通算成績（場所前の「届きそうな記録」で使用。1日1回）
+  for (const id of sekitori) { const p = `/rikishi/${id}/stats`; if (old(p, 20)) await save(p, 100); }
 } catch (e) { console.log("cache error", e.message); }
 idx.updated = new Date(now).toISOString();
 fs.writeFileSync(idxPath, JSON.stringify(idx));
