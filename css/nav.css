@@ -1,0 +1,31 @@
+/* ナビゲーション：上段＝場所のグループ、下段＝そのグループのページ。スマホでは上段を画面下のタブにする */
+.hwrap{flex-wrap:nowrap}
+.gnav{display:flex;gap:2px;flex-wrap:nowrap;background:var(--chip);border-radius:10px;padding:3px}
+.gnav a{display:flex;flex-direction:column;align-items:center;line-height:1.15;padding:4px 12px;border-radius:8px;color:var(--ink);text-decoration:none;min-width:5.2em}
+.gnav a b{font-size:14px}
+.gnav a small{font-size:10.5px;color:var(--sub);font-weight:400}
+.gnav a:hover{background:var(--card)}
+.gnav a.on{background:var(--accent);color:#fff}
+.gnav a.on small{color:rgba(255,255,255,.85)}
+.subwrap{border-top:1px solid var(--line)}
+.snav{max-width:1100px;margin:0 auto;padding:6px 14px;display:flex;gap:4px;align-items:center;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;min-height:42px}
+.snav::-webkit-scrollbar{display:none}
+.snav .snote{font-size:12px;color:var(--sub);margin-right:6px;white-space:nowrap;flex:none}
+.snav a{flex:none;white-space:nowrap;color:var(--ink);text-decoration:none;padding:5px 12px;border-radius:999px;font-size:14px;border:1px solid var(--line);background:var(--card);transition:background .15s}
+.snav a:hover{background:var(--chip)}
+.snav a.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.snav a.later{color:var(--sub)}
+.snav a small{font-size:10.5px;margin-left:5px;color:var(--sub)}
+.snav a.on small{color:inherit;opacity:.8}
+@media (max-width:760px){
+ .hwrap{gap:8px;padding:6px 12px}
+ .logo{font-size:15px;flex:none}
+ .hright{flex:1 1 auto;margin-left:0}
+ .gsearch{max-width:none}
+ .gnav{position:fixed;left:0;right:0;bottom:0;z-index:25;border-radius:0;padding:4px 4px calc(4px + env(safe-area-inset-bottom));gap:2px;background:var(--card);border-top:1px solid var(--line);box-shadow:0 -4px 16px rgba(0,0,0,.06)}
+ .gnav a{flex:1 1 0;min-width:0;padding:7px 2px;border-radius:8px}
+ .gnav a b{font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+ .snav{padding:6px 12px}
+ .snav .snote{display:none}
+ body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
+}

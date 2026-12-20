@@ -64,15 +64,17 @@ async function viewYoso(basho,my){
   render(`<h1>${esc(Y.title)}</h1>
   <div class="ctrl"><span class="muted">${esc(new Date(Y.updated).toLocaleString("ja-JP",{timeZone:"Asia/Tokyo",dateStyle:"long",timeStyle:"short"}))}時点の予想</span></div>
   <p class="smlead">${esc(Y.lead)}</p>
+  ${Y.result?`<button type="button" class="card smgo ysjump" id="ysjump"><b>番付が発表されました。答え合わせを見る ↓</b></button>`:""}
   ${moves}
   ${table(Y.makuuchi,"幕内")}
   ${table(Y.juryo,"十両")}
   <p class="muted">矢印は九州場所の地位からの上下（半枚＝東西の差）。「幅」は判断が分かれて上下しやすい力士です。</p>
   <h2>判断が分かれた所</h2><div class="card"><ul class="smlist">${(Y.points||[]).map(p=>`<li><b>${esc(p.h)}</b><br>${esc(p.t)}</li>`).join("")}</ul></div>
   <h2>ネットの予想との比較</h2><div class="smcols">${cmp}</div>
-  <h2>答え合わせ</h2>${Y.result?ysResult(Y,mine,nm):'<div class="card muted">12月21日の番付発表後に、予想と実際の差をここに追加します。</div>'}
+  <h2 id="yskotae">答え合わせ</h2>${Y.result?ysResult(Y,mine,nm):'<div class="card muted">12月21日の番付発表後に、予想と実際の差をここに追加します。</div>'}
   <h2>予想の作り方</h2><div class="card"><ul class="smlist">${(Y.method||[]).map(t=>`<li>${esc(t)}</li>`).join("")}</ul></div>
   <details class="card"><summary><b>出典</b></summary><ul class="smlist">${(Y.sources||[]).map(s=>`<li><a href="${esc(s.u)}" target="_blank" rel="noopener">${esc(s.t)}</a></li>`).join("")}</ul></details>`);
+  const j=$("#ysjump");if(j)j.onclick=()=>$("#yskotae").scrollIntoView({behavior:"smooth"});
 }
 
 /* 答え合わせ：Y.result に実際の番付（予想と同じ形）を書く。renamed は「新しいしこ名→予想に書いた名前」 */

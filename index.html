@@ -25,18 +25,20 @@
 <link rel="stylesheet" href="css/map.css?v=1">
 <link rel="stylesheet" href="css/traits.css?v=1">
 <link rel="stylesheet" href="css/summary.css?v=2">
-<link rel="stylesheet" href="css/yoso.css?v=1">
+<link rel="stylesheet" href="css/yoso.css?v=2">
 <link rel="stylesheet" href="css/preview.css?v=1">
+<link rel="stylesheet" href="css/nav.css?v=1">
 </head>
 <body>
 <header><div class="hwrap">
 <a class="logo" href="#banzuke">土俵データ帳</a>
-<nav id="nav"><a href="#banzuke" data-k="banzuke">番付</a><a href="#day" data-k="day">取組結果</a><a href="#yusho" data-k="yusho">優勝争い</a><a href="#summary" data-k="summary">場所総括</a><a href="#yoso" data-k="yoso">番付予想</a><a href="#preview" data-k="preview">見どころ</a><a href="#rikishi" data-k="rikishi">力士一覧</a><a href="#heya" data-k="heya">部屋・一門</a><a href="#origin" data-k="origin">出身・部屋別</a><a href="#map" data-k="map">部屋マップ</a></nav>
+<nav id="gnav" class="gnav" aria-label="場所の切り替え"></nav>
 <div class="hright">
  <div class="gsearch"><input id="gq" type="search" placeholder="力士・部屋を検索" autocomplete="off" aria-label="力士・部屋を検索"><div id="gres" class="gres" hidden></div></div>
  <button id="theme" class="iconbtn" title="ライト／ダーク切替" aria-label="ライト／ダーク切替">◐</button>
 </div>
-</div></header>
+</div>
+<div class="subwrap"><nav id="nav" class="snav" aria-label="ページ"></nav></div></header>
 <main id="app"><div class="loading">読み込み中…</div></main>
 <div id="pop" class="pop" hidden></div>
 <footer>個人が運営する非公式のファンサイトで、日本相撲協会とは関係ありません。データの正確さは保証しません（公式の情報は<a href="https://www.sumo.or.jp/" target="_blank" rel="noopener">日本相撲協会公式サイト</a>で確認してください）。<br>データ: <a href="https://www.sumo-api.com/" target="_blank" rel="noopener">Sumo API</a>（取組中は最大40分ほど遅れることがあります）／得意技: Wikipedia（CC BY-SA 4.0）／地図: Google Maps<br>アクセス解析にGoogleアナリティクスを使用しています。</footer>
@@ -51,13 +53,14 @@
 <script src="js/v-heya.js?v=2"></script>
 <script src="js/v-yusho.js?v=2"></script>
 <script src="js/v-summary.js?v=2"></script>
-<script src="js/v-yoso.js?v=2"></script>
+<script src="js/v-yoso.js?v=3"></script>
 <script src="js/v-preview.js?v=1"></script>
 <script src="js/v-ichimon.js?v=1"></script>
 <script src="js/v-news.js?v=3"></script>
 <script src="js/v-fukuoka.js?v=2"></script>
 <script src="js/maps-key.js?v=2"></script>
 <script src="js/v-map.js?v=1"></script>
+<script src="js/nav.js?v=1"></script>
 <script src="js/site.js?v=1"></script>
 <script>route();</script>
 </body>
