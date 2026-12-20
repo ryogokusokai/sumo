@@ -27,7 +27,9 @@ async function save(p, gap = 120) {
 const old = (p, h) => !idx.paths[p] || now - idx.paths[p] > h * 3600e3;
 function candidates(k) {
   const d = new Date(now + 9 * 3600e3); let y = d.getUTCFullYear(), m = d.getUTCMonth() + 1;
-  if (m % 2 === 0) m--; const out = [];
+  // 偶数月の15日以降は、次の場所の番付が発表済みかもしれないので次の場所から探す
+  if (m % 2 === 0) { if (d.getUTCDate() >= 15) { m++; if (m > 12) { m = 1; y++; } } else m--; }
+  const out = [];
   for (let i = 0; i < k; i++) { out.push(y + String(m).padStart(2, "0")); m -= 2; if (m < 1) { m += 12; y--; } }
   return out;
 }

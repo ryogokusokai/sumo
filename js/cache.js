@@ -23,3 +23,8 @@ function cacheFresh(path,t,idx){
   try{const idx=await cacheIdx();const t=idx&&idx.paths&&idx.paths[path];
     if(t&&cacheFresh(path,t,idx)){const r=await fetch(CACHE_DIR+cacheKey(path)+"?t="+t);if(r.ok){const v=await r.json();mem.set(key,{t:Date.now(),v});return v}}}catch(e){}
   return _api(path,ttl)}}
+/* 今の場所：保存データが「いちばん新しい候補の場所」を指していれば、APIに問い合わせずにそれを使う */
+{const _cb=currentBasho;currentBasho=async function(){
+  if(CUR)return CUR;
+  try{const idx=await cacheIdx();if(idx&&idx.current&&idx.current===bashoCandidates(1)[0]&&Date.now()-Date.parse(idx.updated)<26*3600e3){CUR=idx.current;return CUR}}catch(e){}
+  return _cb()}}

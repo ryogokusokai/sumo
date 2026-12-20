@@ -30,7 +30,8 @@ async function api(path,ttl=300){
 async function pool(items,fn,c=6){const out=new Array(items.length);let i=0;await Promise.all([...Array(Math.min(c,items.length))].map(async()=>{while(i<items.length){const k=i++;try{out[k]=await fn(items[k])}catch(e){out[k]=null}}}));return out}
 
 /* ---------- 場所 ---------- */
-function bashoCandidates(n=24){const d=new Date(Date.now()+9*3600e3);let y=d.getUTCFullYear(),m=d.getUTCMonth()+1;if(m%2===0)m--;const out=[];for(let i=0;i<n;i++){out.push(y+String(m).padStart(2,"0"));m-=2;if(m<1){m+=12;y--}}return out}
+/* 偶数月の15日以降は、次の場所の番付が発表済みかもしれないので次の場所から探す */
+function bashoCandidates(n=24){const d=new Date(Date.now()+9*3600e3);let y=d.getUTCFullYear(),m=d.getUTCMonth()+1;if(m%2===0){if(d.getUTCDate()>=15){m++;if(m>12){m=1;y++}}else m--}const out=[];for(let i=0;i<n;i++){out.push(y+String(m).padStart(2,"0"));m-=2;if(m<1){m+=12;y--}}return out}
 let CUR=null;
 async function currentBasho(){if(CUR)return CUR;for(const b of bashoCandidates(3)){try{const z=await api(`/basho/${b}/banzuke/Makuuchi`,600);if(z&&z.east&&z.east.length){CUR=b;return b}}catch(e){}}CUR=bashoCandidates(2)[1];return CUR}
 function bashoTTL(b){return b===CUR?300:86400}

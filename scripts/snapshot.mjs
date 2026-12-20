@@ -13,7 +13,9 @@ async function get(p) {
 }
 function candidates() {
   const d = new Date(Date.now() + 9 * 3600e3); let y = d.getUTCFullYear(), m = d.getUTCMonth() + 1;
-  if (m % 2 === 0) m--; const out = [];
+  // 偶数月の15日以降は、次の場所の番付が発表済みかもしれないので次の場所から探す
+  if (m % 2 === 0) { if (d.getUTCDate() >= 15) { m++; if (m > 12) { m = 1; y++; } } else m--; }
+  const out = [];
   for (let i = 0; i < 2; i++) { out.push(y + String(m).padStart(2, "0")); m -= 2; if (m < 1) { m += 12; y--; } }
   return out;
 }
@@ -53,7 +55,8 @@ for (const div of ["Makuuchi", "Juryo"]) {
     }
   }
 }
-for (const k of pairs.slice(0, 220)) {
+// 場所前（まだ1番も取っていない）は対戦成績を取らない
+for (const k of out.maxDay ? pairs.slice(0, 220) : []) {
   const [a, b] = k.split("-");
   const z = await get(`/rikishi/${a}/matches/${b}`).catch(() => null);
   if (z) out.h2h[k] = [z.rikishiWins || 0, z.opponentWins || 0];
