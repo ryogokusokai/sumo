@@ -31,3 +31,9 @@
  .snav .snote{display:none}
  body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
 }
+/* 横にはみ出す要素があっても、ページ全体が横に広がらないようにする（iPhoneで画面が縮んで見える対策） */
+main{overflow-x:clip}
+.smcols{grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr))}
+.smcols>*{min-width:0}
+.card>table.smtbl td{white-space:normal}
+.card>table.smtbl td.num{white-space:nowrap}
