@@ -1,7 +1,7 @@
 "use strict";
 /* ---------- ナビゲーション ----------
    上段（スマホでは画面下のタブ）＝「どの場所の話か」で分けたグループ。
-     今場所（番付が出ている最新の場所）／前の場所（過去の場所）／次の場所（番付予想があるときだけ）／力士・部屋
+     今場所（番付が出ている最新の場所）／過去の場所／次の場所（番付予想があるときだけ）／力士・部屋
    下段＝そのグループのページ。場所前・場所中・場所後で並び順を変え、いま見るべきページを先頭に置く。
    各ページの setNav() はこのファイルの setNav に置き換わり、URL から現在地を判断する。 */
 const NV={cur:null,sm:[],ys:[],ready:null};
@@ -38,7 +38,7 @@ function nvGroups(w){
   const pastItems=[...(NV.sm.includes(past)?[it("summary","場所総括",past)]:[]),it("yusho","優勝争い",past),it("day","取組結果",past),it("banzuke","番付",past),...(NV.ys.includes(past)?[it("yoso","番付予想の答え合わせ",past)]:[])];
   const G=[
     {g:"now",label:nvShort(cur),sub:"今場所",note:`${nvYear(cur)}${nvShort(cur)}・${ph.txt}`,items:now},
-    {g:"past",label:nvShort(past),sub:w.g==="past"&&past!==prevBasho(cur,1)?"過去の場所":"前の場所",note:`${nvYear(past)}${nvShort(past)}（終了）`,items:pastItems}];
+    {g:"past",label:"過去の場所",sub:w.g==="past"?nvShort(past):`${nvShort(prevBasho(cur,1))}まで`,pick:past,items:pastItems}];
   if(nxt)G.push({g:"next",label:nvShort(nxt),sub:"次の場所",note:`${nvYear(nxt)}${nvShort(nxt)}・番付発表前`,items:[it("yoso","番付予想",nxt)]});
   G.push({g:"db",label:"力士・部屋",sub:"調べる",note:"",items:[{k:"rikishi",label:"力士一覧",hash:"rikishi"},{k:"heya",label:"部屋・一門",hash:"heya"},{k:"origin",label:"出身・部屋別",hash:"origin"},{k:"map",label:"部屋マップ",hash:"map"}]});
   return G;
@@ -47,10 +47,14 @@ function nvDraw(){
   if(!NV.cur)return;
   const w=nvWhere(),G=nvGroups(w),A=G.find(x=>x.g===w.g)||G[0];
   $("#gnav").innerHTML=G.map(x=>`<a href="#${x.items[0].hash}" class="${x===A?"on":""}" ${x===A?'aria-current="true"':""}><b>${esc(x.label)}</b><small>${esc(x.sub)}</small></a>`).join("");
-  $("#nav").innerHTML=(A.note?`<span class="snote">${esc(A.note)}</span>`:"")+A.items.map(i=>{const on=i.k===w.k&&(!i.hash.includes("-")||i.hash.endsWith("-"+w.b));
+  /* 過去の場所：場所を選ぶプルダウンを先頭に置く */
+  const pick=A.pick?`<label class="spick"><span>場所</span><select id="nvpick" aria-label="過去の場所を選ぶ">${bashoCandidates(48).filter(b=>b<NV.cur).map(b=>`<option value="${b}"${b===A.pick?" selected":""}>${bashoName(b)}${b===prevBasho(NV.cur,1)?"（前の場所）":""}</option>`).join("")}</select></label>`:"";
+  $("#nav").innerHTML=pick+(A.note?`<span class="snote">${esc(A.note)}</span>`:"")+A.items.map(i=>{const on=i.k===w.k&&(!i.hash.includes("-")||i.hash.endsWith("-"+w.b));
     return`<a href="#${i.hash}" class="${on?"on":""}${i.tag?" later":""}"${on?' aria-current="page"':""}>${esc(i.label)}${i.tag?`<small>${esc(i.tag)}</small>`:""}</a>`}).join("");
-  const on=$("#nav a.on");if(on)on.scrollIntoView({block:"nearest",inline:"center"});
+  const on=$("#nav a.on"),sn=$("#nav");if(A.pick)sn.scrollLeft=0;else if(on)sn.scrollLeft=Math.max(0,on.offsetLeft-sn.clientWidth/2+on.offsetWidth/2);
   $(".logo").href="#"+G[0].items[0].hash;
+  const sel=$("#nvpick");if(sel)sel.onchange=()=>{const b=sel.value,k=w.g==="past"?w.k:"yusho";
+    location.hash=k==="summary"&&!NV.sm.includes(b)?`yusho-${b}`:k==="yoso"&&!NV.ys.includes(b)?`yusho-${b}`:`${k}-${b}`};
 }
 setNav=function(){nvLoad().then(nvDraw)};
 /* URL が空のとき（トップ）は、今場所のいちばん上のページを開く */
