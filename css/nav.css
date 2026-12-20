@@ -37,3 +37,4 @@ main{overflow-x:clip}
 .smcols>*{min-width:0}
 .card>table.smtbl td{white-space:normal}
 .card>table.smtbl td.num{white-space:nowrap}
+.lsinfo{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:2px 0 8px}.lsinfo .btn{text-decoration:none}
