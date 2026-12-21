@@ -72,11 +72,13 @@ try {
     for (let skip = 0; skip < 30000; skip += 1000) {
       const z = await get(`/rikishis?intai=true&limit=1000&skip=${skip}`);
       const rs = (z && z.records) || [];
+      console.log("names page", skip, z ? (z.total ?? "") : "fetch failed", rs.length);
       for (const r of rs) { const j = (!r.shikonaJp || /[<>]/.test(r.shikonaJp)) ? "" : r.shikonaJp.split(/[\s　(（]/)[0]; if (j) names[r.id] = j; }
       if (rs.length < 1000) break;
       await sleep(300);
     }
-    if (Object.keys(names).length > 1000) { fs.writeFileSync(NP, JSON.stringify(names)); console.log("names", Object.keys(names).length); }
+    console.log("names", Object.keys(names).length);
+    if (Object.keys(names).length > 1000) fs.writeFileSync(NP, JSON.stringify(names));
   }
   // 関取の通算成績（場所前の「届きそうな記録」で使用。1日1回）
   for (const id of sekitori) { const p = `/rikishi/${id}/stats`; if (old(p, 20)) await save(p, 100); }
