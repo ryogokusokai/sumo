@@ -1,0 +1,18 @@
+name: probe
+# 一時的な調査用（Sumo APIの日本語名の有無を確認）。調査後に削除する
+on: workflow_dispatch
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          A=https://www.sumo-api.com/api
+          for b in 202401 202201 201901; do
+            echo "== banzuke $b"; curl -s "$A/basho/$b/banzuke/Makuuchi" | python3 -c "import json,sys;d=json.load(sys.stdin);L=d['east']+d['west'];bad=[(r['rikishiID'],r['shikonaEn'],r.get('shikonaJp')) for r in L if not r.get('shikonaJp')];print(len(L),len(bad),bad[:8]);r=L[0];print({k:v for k,v in r.items() if k!='record'});print((r.get('record') or [{}])[0])"
+          done
+          echo "== torikumi 202201 day1"; curl -s "$A/basho/202201/torikumi/Makuuchi/1" | python3 -c "import json,sys;d=json.load(sys.stdin);t=d.get('torikumi',[]);print(len(t),t[0] if t else None)"
+          ID=$(curl -s "$A/basho/202201/banzuke/Makuuchi" | python3 -c "import json,sys;d=json.load(sys.stdin);L=d['east']+d['west'];b=[r['rikishiID'] for r in L if not r.get('shikonaJp')];print(b[0] if b else L[0]['rikishiID'])")
+          echo "== rikishi $ID"; curl -s "$A/rikishi/$ID"; echo
+          echo "== shikonas $ID"; curl -s "$A/shikonas?rikishiId=$ID" | head -c 1500; echo
+          echo "== shikonas basho"; curl -s "$A/shikonas?basho=202201" | head -c 1200; echo
+          echo "== rikishis intai"; curl -s "$A/rikishis?intai=true&limit=5&skip=0" | head -c 1500; echo
