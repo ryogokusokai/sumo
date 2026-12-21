@@ -63,23 +63,48 @@ try {
   if (list && list.records) {
     for (const r of list.records) { const p = `/rikishi/${r.id}?ranks=true`; if (old(p, 20)) await save(p, 100); }
   }
-  // 引退力士も含めた全力士の日本語しこ名（data/names.json。週1回）
-  // 古い場所の番付・取組には日本語名が入っていないため、サイトはこの辞書で補う
-  const NP = "data/names.json";
-  const nOld = !fs.existsSync(NP) || now - fs.statSync(NP).mtimeMs > 7 * 864e5 || process.env.NAMES_FORCE;
-  if (nOld) {
-    const names = {};
+  // 力士の日本語しこ名の辞書（data/names.json：{ID:しこ名}。見つからない力士は ""）
+  // 古い場所の番付・取組には日本語名が入っていないため、サイトはこの辞書で補う。
+  // 1) 力士一覧（/rikishis）にある日本語名を入れる（週1回）
+  // 2) 過去48場所の幕内・十両・幕下の番付に出てくる力士で辞書にない人を、/rikishi/{id} で1人ずつ調べる（1回600人まで、残りは次回）
+  const NP = "data/names.json", MP = "data/names-meta.json";
+  const names = fs.existsSync(NP) ? JSON.parse(fs.readFileSync(NP, "utf8")) : {};
+  const meta = fs.existsSync(MP) ? JSON.parse(fs.readFileSync(MP, "utf8")) : { scanned: [], listAt: 0 };
+  const jpOf = s => (!s || /[<>]/.test(s)) ? "" : (s.split(/[\s　(（]/)[0] || "");
+  let changed = false;
+  if (now - (meta.listAt || 0) > 7 * 864e5) {
     for (let skip = 0; skip < 30000; skip += 1000) {
       const z = await get(`/rikishis?intai=true&limit=1000&skip=${skip}`);
       const rs = (z && z.records) || [];
-      console.log("names page", skip, z ? (z.total ?? "") : "fetch failed", rs.length);
-      for (const r of rs) { const j = (!r.shikonaJp || /[<>]/.test(r.shikonaJp)) ? "" : r.shikonaJp.split(/[\s　(（]/)[0]; if (j) names[r.id] = j; }
+      for (const r of rs) { const j = jpOf(r.shikonaJp); if (j && names[r.id] !== j) { names[r.id] = j; changed = true; } }
       if (rs.length < 1000) break;
       await sleep(300);
     }
-    console.log("names", Object.keys(names).length);
-    if (Object.keys(names).length > 1000) fs.writeFileSync(NP, JSON.stringify(names));
+    meta.listAt = now; changed = true;
   }
+  if (cur) {
+    const want = new Set();
+    for (const b of candidates(48).filter(b => b < cur && !meta.scanned.includes(b))) {
+      let ok = true;
+      for (const div of ["Makuuchi", "Juryo", "Makushita"]) {
+        const z = await get(`/basho/${b}/banzuke/${div}`); if (!z) { ok = false; continue; }
+        for (const r of [...(z.east || []), ...(z.west || [])]) { const j = jpOf(r.shikonaJp); if (j) { if (!names[r.rikishiID]) { names[r.rikishiID] = j; changed = true; } } else if (!(r.rikishiID in names)) want.add(r.rikishiID); }
+        await sleep(150);
+      }
+      if (ok) { meta.scanned.push(b); changed = true; }
+    }
+    for (const id of Object.keys(meta.pending || {})) want.add(+id);
+    let k = 0; const left = {};
+    for (const id of want) {
+      if (id in names) continue;
+      if (k++ >= 600) { left[id] = 1; continue; }
+      const r = await get(`/rikishi/${id}`); if (!r) { left[id] = 1; continue; } names[id] = jpOf(r.shikonaJp); changed = true;
+      await sleep(100);
+    }
+    meta.pending = left;
+  }
+  if (changed) { fs.writeFileSync(NP, JSON.stringify(names)); fs.writeFileSync(MP, JSON.stringify(meta)); }
+  console.log("names", Object.values(names).filter(Boolean).length, "/", Object.keys(names).length, "pending", Object.keys(meta.pending || {}).length);
   // 関取の通算成績（場所前の「届きそうな記録」で使用。1日1回）
   for (const id of sekitori) { const p = `/rikishi/${id}/stats`; if (old(p, 20)) await save(p, 100); }
 } catch (e) { console.log("cache error", e.message); }
