@@ -29,7 +29,7 @@ async function viewPreview(basho,my){
   const all=z=>z?[...(z.east||[]),...(z.west||[])]:[];
   const maeOf=z=>Math.max(0,...all(z).filter(r=>/^Maegashira/.test(r.rank)).map(r=>pvT(r.rank).n));
   const maeN=maeOf(mk),maeP=maeOf(pm);
-  const P=new Map();for(const z of [pm,pj,ps])for(const r of all(z))P.set(r.rikishiID,{rank:r.rank,w:r.wins||0,l:r.losses||0,a:r.absences||0,name:cleanJp(r.shikonaJp,r.shikonaEn)});
+  const P=new Map();for(const z of [pm,pj,ps])for(const r of all(z))P.set(r.rikishiID,{rank:r.rank,w:r.wins||0,l:r.losses||0,a:r.absences||0,name:hasJp(r.shikonaJp)?cleanJp(r.shikonaJp,r.shikonaEn):""});
   const P2=new Map();for(const r of all(pm2))P2.set(r.rikishiID,{rank:r.rank,w:r.wins||0});
   const L=[...all(mk).map(r=>({...r,div:"Makuuchi"})),...all(jr).map(r=>({...r,div:"Juryo"}))];
   addNames(L);

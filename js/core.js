@@ -47,9 +47,13 @@ const HOSHI_CH={W:"○",L:"●",FW:"□",FL:"■",A:"や","":""};
 
 /* ---------- 名前 ---------- */
 const NAMES={};
-function addNames(list){for(const r of list||[]){const id=r.rikishiID??r.id;if(id!=null&&!NAMES[id])NAMES[id]=cleanJp(r.shikonaJp,r.shikonaEn)}}
+/* 日本語名がないとき（古い場所の番付・取組など）はローマ字を覚えず、data/names.json（全力士の辞書）で補う */
+const hasJp=s=>!!s&&!/[<>]/.test(s)&&!!cleanJp(s,"");
+function addNames(list){for(const r of list||[]){const id=r.rikishiID??r.id;if(id!=null&&!NAMES[id]&&hasJp(r.shikonaJp))NAMES[id]=cleanJp(r.shikonaJp,r.shikonaEn)}}
+let NAMEDICT={};
+const NAMEDICT_READY=fetch("data/names.json?t="+Math.floor(Date.now()/864e5)).then(r=>r.ok?r.json():{}).then(d=>{NAMEDICT=d||{}}).catch(()=>{});
 async function loadAllRikishi(){const z=await api("/rikishis?intai=false&limit=1000",3600);addNames(z.records);return z.records}
-const nm=(id,en)=>NAMES[id]||en||"?";
+const nm=(id,en)=>NAMES[id]||NAMEDICT[id]||en||"?";
 const link=(id,en)=>`<a class="rk" href="#r-${id}" data-rid="${id}">${esc(nm(id,en))}</a>`;
 
 /* ---------- 描画・遷移 ---------- */
@@ -65,6 +69,7 @@ let token=0;
 const live=my=>my===token;
 async function route(){
   hidePop();
+  await NAMEDICT_READY;
   const h=decodeURIComponent(location.hash.slice(1))||"banzuke";const my=++token;
   const kind=/^(r-|heya-)/.test(h)?"detail":"list";
   app.classList.remove("fade");app.innerHTML=skeleton(kind);window.scrollTo(0,0);

@@ -22,7 +22,7 @@ function yushoState(bz,heyaOf,div){
     return{id:r.rikishiID,en:r.shikonaEn,rk,rec,res,w,l,a,played,rem:kyujo?0:15-played,faced,next,kyujo,heya:heyaOf[r.rikishiID]||""};
   }).sort((a,b)=>a.rk.val-b.rk.val);
   list.forEach((r,i)=>{r.slot=Math.floor(i/2);r.idx=i});
-  for(const r of list)for(const n of r.next)if(!NAMES[n.opp]&&n.jp)NAMES[n.opp]=n.jp;
+  for(const r of list)for(const n of r.next)if(!NAMES[n.opp]&&n.jp&&n.jp!==n.en)NAMES[n.opp]=n.jp;
   const byId=new Map(list.map(r=>[r.id,r]));
   let maxDay=0;for(const r of list)maxDay=Math.max(maxDay,dayFromRecord(r.rec));
   const pending=maxDay?list.filter(r=>{const x=r.rec[maxDay-1];return x&&!x.result&&x.opponentID}).length:0;

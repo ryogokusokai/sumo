@@ -19,7 +19,7 @@ async function viewBanzuke(basho,div,my){
   /* 星取表 */
   const order=all.slice().sort((a,b)=>parseRank(a.rank).val-parseRank(b.rank).val);
   const hoshiHtml=`<table class="htab"><thead><tr><th class="nm">番付・四股名</th>${Array.from({length:15},(_,i)=>`<th class="d">${i+1}</th>`).join("")}<th class="c">成績</th></tr></thead><tbody>
-  ${order.map(r=>{const p=parseRank(r.rank);const rec=r.record||[];return`<tr data-id="${r.rikishiID}"><td class="nm"><span class="muted">${esc(p.side+p.short)}</span> ${nmh(r)}</td>${Array.from({length:15},(_,i)=>{const x=rec[i];const h=hoshi(x,sek);const t=x&&x.opponentID?`${i+1}日目 ${HOSHI_CH[h]||""} ${cleanJp(x.opponentShikonaJp,x.opponentShikonaEn)} ${kim(x.kimarite)}`:"";return`<td class="d ${h}" title="${esc(t)}">${HOSHI_CH[h]}</td>`}).join("")}<td class="c">${recHtml(recOf(rec,sek))}</td></tr>`}).join("")}
+  ${order.map(r=>{const p=parseRank(r.rank);const rec=r.record||[];return`<tr data-id="${r.rikishiID}"><td class="nm"><span class="muted">${esc(p.side+p.short)}</span> ${nmh(r)}</td>${Array.from({length:15},(_,i)=>{const x=rec[i];const h=hoshi(x,sek);const t=x&&x.opponentID?`${i+1}日目 ${HOSHI_CH[h]||""} ${(hasJp(x.opponentShikonaJp)?cleanJp(x.opponentShikonaJp,x.opponentShikonaEn):nm(x.opponentID,x.opponentShikonaEn))} ${kim(x.kimarite)}`:"";return`<td class="d ${h}" title="${esc(t)}">${HOSHI_CH[h]}</td>`}).join("")}<td class="c">${recHtml(recOf(rec,sek))}</td></tr>`}).join("")}
   </tbody></table>`;
   render(`<h1>${bashoName(basho)} 番付</h1>
   <div class="ctrl"><select id="bsel">${bashoOpts(cur,basho)}</select><span class="muted">${day?day+"日目まで反映":"場所前"}</span>
